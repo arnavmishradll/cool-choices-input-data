@@ -905,7 +905,7 @@ img.fig { width: 100%; border: 1px solid var(--line); }
   <div class="tw"><table>
     <thead><tr><th>Held-out city</th><th class="n">Pixels correct</th><th class="n">Tree IoU</th><th class="n">Building IoU</th><th class="n">Paved IoU</th><th class="n">Grass IoU</th></tr></thead>
     <tbody><tr><td>Seattle</td><td class='n'>62%</td><td class='n'>45%</td><td class='n'>52%</td><td class='n'>49%</td><td class='n'>15%</td></tr><tr><td>Denver</td><td class='n'>66%</td><td class='n'>47%</td><td class='n'>47%</td><td class='n'>57%</td><td class='n'>13%</td></tr><tr><td>Atlanta</td><td class='n'>59%</td><td class='n'>48%</td><td class='n'>44%</td><td class='n'>45%</td><td class='n'>20%</td></tr><tr><td>Philadelphia</td><td class='n'>63%</td><td class='n'>48%</td><td class='n'>52%</td><td class='n'>44%</td><td class='n'>17%</td></tr><tr><td>Los Angeles</td><td class='n'>65%</td><td class='n'>50%</td><td class='n'>48%</td><td class='n'>53%</td><td class='n'>5%</td></tr><tr><td>Houston</td><td class='n'>71%</td><td class='n'>54%</td><td class='n'>52%</td><td class='n'>64%</td><td class='n'>31%</td></tr><tr><td>Tucson</td><td class='n'>67%</td><td class='n'>57%</td><td class='n'>48%</td><td class='n'>59%</td><td class='n'>11%</td></tr><tr><td><b>All held out</b></td><td class="n"><b>65%</b></td><td class='n'><b>50%</b></td><td class='n'><b>49%</b></td><td class='n'><b>54%</b></td><td class='n'><b>18%</b></td></tr></tbody></table></div>
-  <p class="small">IoU = overlap between predicted and reference area divided by their union. The reference land cover dates from 2014–17 while the photos are 2023–25, so some disagreement is real change, not model error. A visible weakness after this short run: deep shadows from towers are sometimes called water.</p>
+  <p class="small">IoU = overlap between predicted and reference area divided by their union. The reference land cover dates from 2014–17 while the photos are 2023–25, so some disagreement is real change, not model error.</p>
 </section>
 
 <section class="slide" data-title="Models: tree features">
@@ -942,7 +942,7 @@ img.fig { width: 100%; border: 1px solid var(--line); }
 <section class="slide" data-title="Models: cascade map">
   <h2>Where the cascade asks for help: Philadelphia</h2>
   <img class="fig" src="data/ml/cascade_map.png" alt="NAIP, reference canopy, lidar confidence and cascade decisions">
-  <p class="small">Central 600 m of the 1 km block. Low confidence clusters at crown edges, over small street trees and along street edges beside buildings; those are the cells sent to the imagery model.</p>
+  <p class="small">Central 600 m of the 1 km block. Low confidence clusters at crown edges, next to buildings and over small street trees, which is where the imagery model is sent.</p>
 </section>
 
 <section class="slide" data-title="Models: caveats and next steps">
