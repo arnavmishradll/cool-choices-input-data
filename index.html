@@ -875,7 +875,7 @@ img.fig { width: 100%; border: 1px solid var(--line); }
   <h2>Model 1: land cover from imagery</h2>
   <img class="fig" src="data/ml/unet_examples.png" alt="NAIP photo, reference labels and U-Net prediction for four held-out cities" style="max-width:760px">
   <ul>
-    <li>Trained on 6 cities, tested on 7 others: <b>65% of pixels correct</b> after a short 8-epoch CPU run.</li>
+    <li>Two models, each trained on half the cities and tested on the other half: <b>68% of pixels correct</b> across all 13 (35 epochs, laptop CPU).</li>
     <li>Weak spot so far: deep tower shadows sometimes called water.</li>
   </ul>
 </section>
@@ -886,18 +886,36 @@ img.fig { width: 100%; border: 1px solid var(--line); }
     <div><img class="fig" src="data/ml/cascade_tradeoff.png" alt="Accuracy by lidar confidence, and F1 against share of cells sent to the imagery model"></div>
     <div><ul>
       <li><b>Confidence is honest:</b> 89% of cells are above 90% confident and 99% of those are right.</li>
-      <li><b>Tree F1:</b> lidar 61%, imagery 67%, <b>cascade 79%</b>, sending only ~10% of cells to imagery.</li>
-      <li>Lidar and imagery features together: 87%.</li>
+      <li><b>Tree F1:</b> lidar 59%, imagery 62%, <b>cascade 71%</b>, sending only ~11% of cells to imagery.</li>
+      <li>Lidar and imagery features together: 84%.</li>
     </ul></div>
   </div>
+</section>
+
+<section class="slide" data-title="Models: San Francisco land cover">
+  <h2>San Francisco: land cover from the 2024 photo</h2>
+  <img class="fig" src="data/ml/san_francisco_landcover.png" alt="San Francisco: NAIP photo, 2014 reference map, U-Net prediction and hand-labelled check points">
+  <ul>
+    <li>The model never saw San Francisco in training: <b>74% of pixels match the reference map</b>, and it finds the bay.</li>
+    <li><b>Checked against 358 points I labelled by hand</b> on the 2024 photo: model 75%, 2014 reference map 70%. The model fixes old lots now paved and new buildings; it still misses piers and calls a dark patch of the bay trees.</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="Models: San Francisco trees">
+  <h2>San Francisco: trees</h2>
+  <img class="fig" src="data/ml/cascade_map.png" alt="San Francisco block: photo, reference canopy, lidar confidence and cascade decisions">
+  <ul>
+    <li>Among towers the lidar model is unsure about most street trees, so the cascade sends them (9% of cells) to the imagery model.</li>
+    <li>Tree F1: lidar 53%, imagery 60%, <b>cascade 72%</b>.</li>
+  </ul>
 </section>
 
 <section class="slide" data-title="Models: next steps">
   <h2>Next steps</h2>
   <ol>
-    <li>Hand-label a check set (the reference is our own rasters, not ground truth).</li>
+    <li>Hand-label check points in the other 12 cities, as for San Francisco (the reference is our own rasters, not ground truth).</li>
     <li>Add lidar return counts to the point features.</li>
-    <li>Train longer, at 1 m, on PACE ICE GPUs.</li>
+    <li>Train at 1 m on whole cities, on PACE ICE GPUs.</li>
     <li>Run SOLWEIG with the predicted land cover and compare routes.</li>
   </ol>
 </section>
