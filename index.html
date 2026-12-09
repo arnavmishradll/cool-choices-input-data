@@ -920,6 +920,199 @@ img.fig { width: 100%; border: 1px solid var(--line); }
   </ol>
 </section>
 
+<section class="slide" id="part7" data-title="Part 7: Final presentation" style="justify-content:center">
+  <h1>Final presentation: since the midterm</h1>
+  <p class="sub">A recap of Parts 2–6, the models retrained on GPUs, and a California case study I presented at AGU 2026</p>
+  <p>Arnav Mishra · Cool Choices input data pipeline · Fall 2026</p>
+</section>
+
+<section class="slide" data-title="Final: since the midterm">
+  <h2>What changed since the midterm</h2>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Midterm</th><th>Now</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cities</b></td><td>8</td><td>13: added Seattle, Denver, Boulder, Austin, Atlanta (19,939 km² at 1 m)</td><td><a href="#part2">Part 2</a>, <a href="#part3">Part 3</a></td></tr>
+      <tr><td><b>Tree canopy</b></td><td>Meta (a model trained on imagery)</td><td>Plus a measured lidar canopy, cleaned with NAIP NDVI</td><td><a href="#part2">Part 2</a></td></tr>
+      <tr><td><b>Roofs</b></td><td>Lidar roof returns</td><td>Plus roofs found under tree canopy: 21,220 Atlanta buildings recovered</td><td><a href="#part3">Part 3</a></td></tr>
+      <tr><td><b>Land cover</b></td><td>2014–17 UrbanWatch</td><td>Compared with 2024–25 Dynamic World; 241 km² updated at 1 m</td><td><a href="#part4">Part 4</a></td></tr>
+      <tr><td><b>Using the data</b></td><td>Rasters only</td><td>Cool Routes: SOLWEIG-light on 13 downtowns, routing by heat and hills</td><td><a href="#part5">Part 5</a></td></tr>
+      <tr><td><b>Models</b></td><td>None</td><td>Land cover from current imagery and a lidar-first tree cascade, retrained on PACE GPUs</td><td><a href="#part6">Part 6</a>, this part</td></tr>
+    </tbody></table></div>
+  <p class="small">Every slide in this part summarises a longer part of the site; the links jump there.</p>
+</section>
+
+<section class="slide" data-title="Final: 13 cities and lidar canopy">
+  <h2>Five more cities and a lidar canopy layer</h2>
+  <div class="two">
+    <div><ul>
+      <li><b>13 cities, 19,939 km²,</b> each on one 1 m grid with DEM, DSM, land cover and canopy. The five new cities add 2,191 km².</li>
+      <li><b>Lidar over the whole grid,</b> not just buildings: Seattle alone was 55 GB, Denver 77 GB, Austin about 190 GB.</li>
+      <li><b>Lidar canopy:</b> highest vegetation return minus the DEM, kept only where NAIP shows living vegetation (NDVI above 0.12). Buildings, water, spikes and thin features (wires, poles, wall edges) removed.</li>
+      <li><b>Checked against landmarks</b> in every city, the same way as the first eight. Two of the sheets are on the right.</li>
+    </ul></div>
+    <div><div class="four" style="grid-template-columns:1fr 1fr">
+      <span>Seattle: Space Needle</span><span>Atlanta: Bank of America Plaza</span>
+      <img class="fig" src="data/validation/seattle_06_Space_Needle.jpg" alt="Validation sheet for the Space Needle" style="cursor:zoom-in" onclick="window.open(this.src)">
+      <img class="fig" src="data/validation/atlanta_01_Bank_of_America_Plaza_Atlanta.jpg" alt="Validation sheet for Bank of America Plaza, Atlanta" style="cursor:zoom-in" onclick="window.open(this.src)">
+    </div><p class="small">Click a sheet to open it full size.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Final: Atlanta roofs under trees">
+  <h2>Atlanta: roofs hidden under trees</h2>
+  <div class="four"><span>2023 photo</span><span>Before</span><span>After</span><span>After minus before</span>
+    <img class="fig" src="data/qa/roof_w1_naip.jpg" alt="Aerial photo of apartments and tree-covered houses"><img class="fig" src="data/qa/roof_w1_before.png" alt="Heights before the fix"><img class="fig" src="data/qa/roof_w1_after.png" alt="Heights after the fix"><img class="fig" src="data/qa/roof_w1_diff.png" alt="Height change after the fix"></div>
+  <ul>
+    <li><b>Problem:</b> 71,693 footprints looked flat. Of 120 sampled, 107 were under tree canopy: the 2018 survey filed returns from roofs under trees as vegetation, and the DSM step drops vegetation.</li>
+    <li><b>Fix:</b> under canopy, the lowest vegetation return is usually the roof. 21,220 buildings gained a measured roof; on 2.2 million test cells the median error is +0.11 m.</li>
+    <li><b>Who it affected most:</b> small buildings. 27% of Atlanta's footprints under 30 m² (6,406 sheds and outbuildings) had been mapped as paved ground.</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="Final: land cover update">
+  <h2>Updating 2014–17 land cover</h2>
+  <div class="two">
+    <div><ul>
+      <li><b>The trade-off:</b> UrbanWatch is 1 m, which SOLWEIG needs, but 2014–17. Dynamic World is current (2024–25) but 10 m.</li>
+      <li><b>Combination:</b> Dynamic World says <i>where</i> the ground changed (both years agree, probability up 15 points); newer 1 m sources (NAIP NDVI, C-CAP) say <i>which pixels</i>. Buildings stay from current Overture footprints.</li>
+      <li><b>Result:</b> 241 km² updated across 13 cities. 75 km² were decided pixel by pixel from 1 m evidence; the other 166 km² follow Dynamic World's 10 m cells, mostly in Dallas and Houston, which have no newer 1 m layer yet.</li>
+    </ul></div>
+    <div><img class="fig" src="data/landcover/denver.jpg" alt="Denver: the 1 km window with the most change, then and now, with updated pixels outlined"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Final: cool routes">
+  <h2>Cool Routes: using the data</h2>
+  <div class="two">
+    <div><ul>
+      <li><b>SOLWEIG-light at 2 m</b> on our rasters for a 2 × 2 km downtown in each of the 13 cities: hourly shade, mean radiant temperature and UTCI on a typical July day.</li>
+      <li><b>Three routes</b> in the browser: shortest, fastest (slope-aware) and least perceived effort (slope and heat).</li>
+      <li><b>Live mode</b> reruns only a corridor around the trip: 21 s for a 0.5 km walk, within about 0.1 °C of the full day.</li>
+      <li><b>Checks:</b> shadows match an independent ray cast on 92–97% of ground pixels; UTCI matches pythermalcomfort to within 0.05 °C.</li>
+    </ul></div>
+    <div><ul>
+      <li><b>Spread between cities:</b> 3 pm UTCI on the walking network runs from 45.7 °C in Tucson to 19.6 °C in San Francisco.</li>
+      <li><b>Extreme heat:</b> on the same Seattle streets, 3 pm UTCI was 26.9 °C on a typical July day and 41.6 °C on 28 June 2021, the Pacific Northwest heat dome: 10 hours of strong heat stress instead of none.</li>
+      <li><b>Speed:</b> rewriting the sky-view step made it 7.2× faster with identical output.</li>
+    </ul>
+    <p><a href="route.html" style="font-size:18px">Open Cool Routes →</a></p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Final: why 1–2 m matters">
+  <h2>Why the inputs need to be 1–2 m</h2>
+  <img class="fig" src="data/final/canopy_resolution.jpg" alt="San Francisco: UTCI error from a 30 m tree map, and the share of tree cooling lost with 10 m and 30 m maps" style="max-width:980px">
+  <ul>
+    <li>Same San Francisco block, same buildings and weather; only the tree map changes. Swapping our 2 m lidar canopy for a 10 m map loses a third of the trees' cooling on sidewalks; a 30 m map loses 89%.</li>
+    <li>Street trees are a few metres wide, so coarse maps smear them across roads and roofs. This is why the pipeline stays at 1 m and Cool Routes at 2 m.</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="Final: models on GPUs">
+  <h2>Models, retrained on PACE GPUs</h2>
+  <img class="fig" src="data/final/landcover_ensemble.jpg" alt="San Francisco: NAIP photo, ensemble land cover, and the map of where the two models disagree">
+  <div class="two">
+    <div><h3>Land cover from current NAIP</h3><ul>
+      <li>Tested on cities each model never saw: <b>68% → 74.5%</b> of pixels correct (laptop U-Net → two pretrained models, U-Net and DeepLabV3+, averaged; H100 GPUs on PACE).</li>
+      <li>On my 358 San Francisco hand labels: 75.7%, tree F1 0.67 (2014 reference map 0.65).</li>
+      <li><b>Where the two models disagree is where they are wrong:</b> disagreement is 2.2× higher on errors. Re-checking the 150 least certain points lifts accuracy to 95%.</li>
+    </ul></div>
+    <div><h3>Lidar-first tree cascade</h3><ul>
+      <li>Same budget: ~11% of cells sent to the imagery model.</li>
+      <li>Blending the two models' probabilities instead of switching between them: tree F1 <b>0.71 → 0.78</b> across 8 unseen cities, and it fixes Miami and New York, where the switch made things worse.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Final: next semester">
+  <h2>Next semester (Input Data team, Spring 2027)</h2>
+  <ol>
+    <li><b>Hand off the pipeline:</b> one documented command per city, so new members can add a city without me.</li>
+    <li><b>Put the models into the build:</b> current land cover from NAIP and the tree cascade, with the uncertainty map flagging blocks to check by hand.</li>
+    <li><b>Measure the land cover update:</b> hand-label about 200 changed cells per city.</li>
+    <li><b>Run SOLWEIG with the new layers</b> and see how much the routes change.</li>
+    <li><b>Grow Cool Routes</b> beyond the 2 × 2 km downtowns.</li>
+  </ol>
+</section>
+
+<section class="slide" id="agu" data-title="AGU 2026: California case study" style="justify-content:center">
+  <h1>AGU 2026: a California case study</h1>
+  <p class="sub">The same NAIP + 3DEP lidar stack, pushed to 0.5 m, on questions NASA Ames' WERK team works on for its statewide California building and tree maps</p>
+  <p>Independent work, presented at AGU in December 2026. The wildfire pilot is Grizzly Flats, burned in the 2021 Caldor Fire.</p>
+</section>
+
+<section class="slide" data-title="AGU: why small buildings">
+  <h2>Why small buildings and wildfire</h2>
+  <div class="two">
+    <div><ul>
+      <li>NASA Ames' WERK project is mapping buildings, trees, land cover and change across California from NAIP, every two years from 2016 to 2024.</li>
+      <li>Their building work focuses on <b>small buildings</b>: sheds and cabins under trees are the ones that matter for wildfire, and public footprint datasets miss them.</li>
+      <li>That is the Atlanta problem again: roofs hidden under canopy. So I asked how well each source finds them, and what happens after a fire.</li>
+    </ul></div>
+    <div><h3>What I tested</h3><ol>
+      <li>Small buildings at 0.5 m in San Jose, against FEMA and Microsoft footprints.</li>
+      <li>Grizzly Flats before and after the Caldor Fire: buildings and fuel lost, from pre- and post-fire lidar.</li>
+      <li>Can a model spot destroyed homes from photos alone?</li>
+    </ol></div>
+  </div>
+</section>
+
+<section class="slide" data-title="AGU: small buildings">
+  <h2>Small buildings: what public footprints miss</h2>
+  <img class="fig" src="data/final/sj_small_buildings.jpg" alt="San Jose, 220 m: NAIP photo, FEMA, Microsoft, our NAIP-only model and our NAIP plus lidar model, with hits, misses and extras coloured">
+  <div class="tw"><table>
+    <thead><tr><th>San Jose Willow Glen, 1,198 buildings</th><th class="n">Under 30 m²</th><th class="n">Under heavy canopy</th><th class="n">300 m² and up</th></tr></thead>
+    <tbody>
+      <tr><td>FEMA USA Structures</td><td class="n">11%</td><td class="n">19%</td><td class="n">99%</td></tr>
+      <tr><td>Microsoft footprints</td><td class="n">16%</td><td class="n">30%</td><td class="n">99%</td></tr>
+      <tr><td>Ours, NAIP only (0.5 m)</td><td class="n">53%</td><td class="n">51%</td><td class="n">99%</td></tr>
+      <tr><td>Ours, NAIP + lidar (0.5 m)</td><td class="n">61%</td><td class="n">68%</td><td class="n">100%</td></tr>
+    </tbody></table></div>
+  <p class="small">Share of buildings found. Big buildings are solved by everyone; the gap is all in sheds and roofs under trees. The reference is the survey's own building class in the San Jose lidar, so models that use lidar have a home advantage; the NAIP-only row and the public datasets do not. Models were trained and tested on opposite halves of the site.</p>
+</section>
+
+<section class="slide" data-title="AGU: Grizzly Flats">
+  <h2>Grizzly Flats: before and after the Caldor Fire</h2>
+  <img class="fig" src="data/final/grizzly_flats.jpg" alt="Grizzly Flats: NAIP 2020, 2022 and 2024, a lidar map of destroyed buildings and dead trees, live vegetation by year and footprint coverage by dataset" style="width:auto;max-width:100%;max-height:58vh;align-self:center">
+  <ul>
+    <li><b>1.44 km² at 0.5 m,</b> with lidar from 2019 (before) and 2022 (after) and NAIP every two years, 2016–2024.</li>
+    <li><b>87 of 98 buildings destroyed</b> (the lidar shows the structure gone); 98% of live canopy volume gone, and 20% of the area still standing dead trees.</li>
+    <li><b>Footprints in a rural forest:</b> against all buildings any of the three datasets has, Overture finds 82%, Microsoft 72%, FEMA 67%, and FEMA none of the 7 under 40 m².</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="AGU: damage from photos">
+  <h2>Can a model see destroyed homes from photos alone?</h2>
+  <div class="two">
+    <div><ul>
+      <li>Building models trained only on unburned San Jose, Los Angeles and Fresno, then run on Grizzly Flats in 2020 and 2022 with no fire examples (122 buildings, 101 destroyed).</li>
+      <li><b>Photos alone: no.</b> ROC AUC 0.53, a coin flip. Ash and concrete slabs look like flat grey roofs, so the model still sees buildings after the fire.</li>
+      <li><b>With lidar height:</b> AUC 0.92. But "destroyed" was defined from the same lidar height drop, so this mostly shows the model reads height correctly, not that it independently finds damage.</li>
+      <li><b>Lesson:</b> an optical damage model needs burned-debris examples in training, or a height layer.</li>
+    </ul></div>
+    <div><div class="tw"><table>
+      <thead><tr><th>Destroyed vs survived</th><th class="n">NAIP only</th><th class="n">NAIP + lidar</th></tr></thead>
+      <tbody>
+        <tr><td>ROC AUC</td><td class="n">0.53</td><td class="n">0.92*</td></tr>
+        <tr><td>Building probability, destroyed homes, 2020 → 2022</td><td class="n">0.60 → 0.64</td><td class="n">0.87 → 0.01</td></tr>
+        <tr><td>Building probability, survivors, 2020 → 2022</td><td class="n">0.34 → 0.41</td><td class="n">0.40 → 0.36</td></tr>
+      </tbody></table></div>
+      <p class="small">* Partly circular: the labels and the model's input share the same lidar.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="AGU: back to NoHEAT">
+  <h2>What comes back to NoHEAT</h2>
+  <ul>
+    <li><b>Small buildings and roofs under trees</b> change shade in residential blocks; the 0.5 m models can find them where public footprints don't.</li>
+    <li><b>Uncertainty maps</b> (model disagreement) say which blocks to check by hand before a city goes into SOLWEIG.</li>
+    <li><b>Change over time:</b> NAIP every two years can flag where lidar is out of date, as the fire showed in the extreme.</li>
+    <li><b>Honest limits:</b> no fire-spread modelling; the lidar-based scores lean on lidar references; SOLWEIG-light uses one weather station per city.</li>
+  </ul>
+  <p>Site: <a href="https://arnavmishradll.github.io/cool-choices-input-data/">arnavmishradll.github.io/cool-choices-input-data</a> · Cool Routes: <a href="route.html">route.html</a></p>
+  <p><b>Thank you. Questions?</b></p>
+</section>
+
 </main>
 
 <div class="tip" id="tip"></div>
@@ -994,6 +1187,8 @@ if (location.hash === "#part3") addEventListener("load", () => go(slides.indexOf
 if (location.hash === "#part4") addEventListener("load", () => go(slides.indexOf($("#part4"))));
 if (location.hash === "#part5") addEventListener("load", () => go(slides.indexOf($("#part5"))));
 if (location.hash === "#part6") addEventListener("load", () => go(slides.indexOf($("#part6"))));
+if (location.hash === "#part7") addEventListener("load", () => go(slides.indexOf($("#part7"))));
+if (location.hash === "#agu") addEventListener("load", () => go(slides.indexOf($("#agu"))));
 
 /* tables */
 const gridTable = (id, cities) => { $(id).innerHTML = `<thead><tr><th>City</th><th class="n">Grid (pixels)</th><th class="n">Area (km²)</th><th>EPSG</th><th>Roof lidar</th><th class="n">Height cap</th></tr></thead><tbody>${cities.map(c => `<tr><td>${c.name}</td><td class="n">${c.dims}</td><td class="n">${fmt(c.area)}</td><td>${c.epsg}</td><td>${c.lidar}</td><td class="n">${c.cap} m</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td class="n"><b>${fmt(cities.reduce((a, c) => a + c.area, 0))}</b></td><td colspan="3"></td></tr></tbody>`; };
