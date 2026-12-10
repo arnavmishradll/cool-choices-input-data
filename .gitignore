@@ -1,0 +1,7 @@
+
+# pipeline: data and personal settings stay out of git
+pipeline/output/
+pipeline/my_settings.json
+__pycache__/
+pipeline/.venv/
+.venv/

@@ -1,0 +1,13 @@
+# Python 3.12 (3.11 also works). Install with:  pip install -r requirements.txt
+# These are the versions the pipeline was tested with.
+numpy==2.4.6
+scipy==1.17.1
+rasterio==1.4.4
+laspy==2.7.0
+lazrs==0.8.2
+shapely==2.2.0
+pyproj==3.7.2
+duckdb==1.5.6
+requests==2.34.2
+matplotlib==3.11.2
+earthengine-api==1.7.51
