@@ -1,4 +1,4 @@
-"""Set up a new city: prepare its boundary and find which public data covers it.
+r"""Set up a new city: prepare its boundary and find which public data covers it.
 
     python add_city.py chicago path\to\chicago_boundary.geojson
 
@@ -37,15 +37,22 @@ from pyproj import Transformer  # noqa: E402
 import build_solweig_inputs as B  # noqa: E402
 
 TNM = "https://tnmaccess.nationalmap.gov/api/v1/products"
-LIDAR_INDEX = "https://raw.githubusercontent.com/hobuinc/usgs-lidar/master/boundaries/resources.geojson"
+# the same file in two places (some networks block raw.githubusercontent.com)
+LIDAR_INDEX = ["https://cdn.jsdelivr.net/gh/hobuinc/usgs-lidar@master/boundaries/resources.geojson",
+               "https://raw.githubusercontent.com/hobuinc/usgs-lidar/master/boundaries/resources.geojson"]
 STATES = ["al", "az", "ar", "ca", "co", "ct", "de", "fl", "ga", "id", "il", "in", "ia", "ks", "ky", "la", "me",
           "md", "ma", "mi", "mn", "ms", "mo", "mt", "ne", "nv", "nh", "nj", "nm", "ny", "nc", "nd", "oh", "ok",
           "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "vt", "va", "wa", "wv", "wi", "wy", "dc"]
 
 
 def year_of(name):
-    ys = [int(y) for y in re.findall(r"(?<!\d)(20[0-2]\d|19\d\d)(?!\d)", name)]
-    return max(ys) if ys else 0
+    """Survey year from a project name: the first 4-digit year (GA_Statewide_2018_B18 -> 2018,
+    USGS_LPC_TX_Central_B1_2017_LAS_2019 -> 2017), else a B/C/D + 2-digit suffix (IL_19County_D24 -> 2024)."""
+    ys = re.findall(r"(?<!\d)(20[0-2]\d|19\d\d)(?!\d)", name)
+    if ys:
+        return int(ys[0])
+    m = re.search(r"_[A-D](\d\d)(?:_|$)", name)
+    return 2000 + int(m.group(1)) if m else 0
 
 
 # ---- 1. boundary ----------------------------------------------------------------------------------------
@@ -101,12 +108,30 @@ def find_dem(grid):
     return projects
 
 
+def lidar_index():
+    """Outlines of every USGS 3DEP lidar survey in the public EPT bucket (kept for a week in output/_cache)."""
+    cache = os.path.join(os.environ["SOLWEIG_OUTPUT"], "_cache", "lidar_index.geojson")
+    import time
+    if os.path.exists(cache) and time.time() - os.path.getmtime(cache) < 7 * 86400:
+        return json.load(open(cache))
+    for url in LIDAR_INDEX:
+        try:
+            r = B.SESSION.get(url, timeout=180)
+            r.raise_for_status()
+            idx = r.json()
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            with open(cache + ".part", "wb") as f:
+                f.write(r.content)
+            os.replace(cache + ".part", cache)
+            return idx
+        except Exception as e:
+            print(f"  {url.split('/')[2]}: {e.__class__.__name__}, trying the next copy")
+    sys.exit("Could not download the lidar index from either copy. Check your internet and run add_city.py again.\n"
+             "(Or find the lidar surveys by hand: docs/ADD_A_CITY.md.)")
+
+
 def find_lidar(grid):
-    try:
-        idx = B.http_get(LIDAR_INDEX, retries=5).json()
-    except Exception as e:
-        print(f"  could not read the lidar index ({e.__class__.__name__}); find projects by hand (docs/ADD_A_CITY.md)")
-        return {}
+    idx = lidar_index()
     box = shapely.box(*grid.lonlat)
     out = {}
     for f in idx["features"]:
@@ -166,10 +191,9 @@ def main():
         sys.exit(f"{city} is already in cities.py")
 
     fc, (clat, clon) = prepare_boundary(city, a.boundary)
-    tmp = os.path.join(HERE, "boundaries", f"{city}.geojson")
-    if a.dry_run:
-        tmp = os.path.join(os.environ["SOLWEIG_OUTPUT"], f"_{city}_boundary.geojson")
-        os.makedirs(os.path.dirname(tmp), exist_ok=True)
+    # work on a temporary copy; boundaries/<city>.geojson is written only when the city is added
+    tmp = os.path.join(os.environ["SOLWEIG_OUTPUT"], "_cache", f"{city}_boundary.geojson")
+    os.makedirs(os.path.dirname(tmp), exist_ok=True)
     with open(tmp, "w") as f:
         json.dump(fc, f)
     grid = B.Grid(tmp, B.BUFFER_M)
@@ -222,7 +246,8 @@ def main():
     lc_text = ",\n                      ".join(lc)
     lidar_text = ", ".join(f'{{"type": "ept", "name": "{k}"}}' for k in lid_pick)
     if lid_cov < 0.95:
-        print("WARNING: the lidar found covers only part of the grid. Look for NOAA lidar (docs/ADD_A_CITY.md).")
+        print(f"NOTE: the lidar found covers {lid_cov:.0%} of the grid. If the rest is open water (sea, a large lake), "
+              "that's fine. If it's land, look for NOAA lidar (docs/ADD_A_CITY.md, 'Cities with no USGS lidar').")
     if not lid_pick:
         sys.exit("No USGS lidar found. This city needs NOAA lidar or another source; see docs/ADD_A_CITY.md.")
     entry = f'''    "{city}": {{  # added by add_city.py: check the lists below (docs/ADD_A_CITY.md)
@@ -240,6 +265,7 @@ def main():
     if a.dry_run:
         os.remove(tmp)
         return
+    os.replace(tmp, os.path.join(HERE, "boundaries", f"{city}.geojson"))
     p = os.path.join(HERE, "cities.py")
     s = open(p, encoding="utf-8").read()
     i = s.index("\n}\n", s.index("CITIES = {"))

@@ -16,7 +16,7 @@ You get these files, all on the same 1 m grid:
 | `atlanta_CDSM_lidar.tif` | Tree canopy height above ground (m), **measured** | Lidar vegetation returns, cleaned with NAIP aerial photos |
 | `atlanta_CDSM.tif` | Tree canopy height above ground (m), **modelled** | Meta / WRI Canopy Height v2 (for comparison) |
 
-13 cities are already set up: Atlanta, Austin, Boulder, Dallas, Denver, Houston, Los Angeles, Miami, New York, Philadelphia, San Francisco, Seattle, Tucson. To add another, `add_city.py` finds the data for you; see [docs/ADD_A_CITY.md](docs/ADD_A_CITY.md).
+13 cities are already set up and were built in full: Atlanta, Austin, Boulder, Dallas, Denver, Houston, Los Angeles, Miami, New York, Philadelphia, San Francisco, Seattle, Tucson. Chicago is also set up, as a worked example of adding a city; so far only its 2 × 2 km test area has been run. To add another city, `add_city.py` finds the data for you; see [docs/ADD_A_CITY.md](docs/ADD_A_CITY.md).
 
 > **New here? Do the setup once (about 30 minutes), run the 2 × 2 km test (about 5–15 minutes), then run a whole city.**
 

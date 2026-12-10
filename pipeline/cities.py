@@ -200,6 +200,20 @@ CITIES = {
         "landcover": [{"type": "urbanwatch", "name": "Denver 2017", "folder": "1pAuYr2OZGfRl6iBTVBNBjyCz261AZU3f"},
                       {"type": "worldcover"}],
     },
+    "chicago": {  # added by add_city.py: check the lists below (docs/ADD_A_CITY.md)
+        "center": (41.8789, -87.6359, "center"),
+        "landcover_year": 2021,  # year of the first land cover source below
+        "boundary": "chicago.geojson",
+        "max_height": 480.0,  # Willis Tower roof 442 m
+        "keep_high_noise": True,  # the 2017 Cook County lidar files the tops of the tallest towers as high noise (class 18)
+        "dem": ["IL_MidNorth_D22", "IN_Indiana_Statewide_LiDAR_2017_B17", "IL_4_County_QL1_LiDAR_2016_B16"],
+        # newest survey first; drop old surveys that overlap a newer one (an old survey can keep demolished buildings)
+        "lidar": [{"type": "ept", "name": "IL_MidNorth_4_D22"}, {"type": "ept", "name": "IN_Statewide_Opt2_B1_2017"}, {"type": "ept", "name": "USGS_LPC_IL_4County_Cook_2017_LAS_2019"}],
+        "landcover": [{"type": "ccap_initial", "name": "C-CAP IL 2021", "prefix": "il_2021"},
+                      {"type": "ccap_initial", "name": "C-CAP IN 2020", "prefix": "in_2020"},
+                      {"type": "ccap_initial", "name": "C-CAP MI 2020", "prefix": "mi_2020"},
+                      {"type": "worldcover"}],
+    },
 }
 
 

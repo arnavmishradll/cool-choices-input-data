@@ -72,6 +72,19 @@ If the test looks right, run the whole city:
 .venv\Scripts\python get_city_data.py chicago
 ```
 
+### Worked example: Chicago
+
+`add_city.py chicago chicago.geojson --center 41.8789,-87.6359` found:
+- the 2017 Cook County, 2017 Indiana and 2022 north Illinois lidar surveys;
+- the matching DEMs;
+- C-CAP for Illinois, Indiana and Michigan.
+
+It said the lidar covers 87% of the grid; the rest is Lake Michigan, so that's fine.
+
+The `--test` preview looked right, but the DSM put Willis Tower at 362 m against a published roof of 442 m. That's the "towers cut off" case in the table below. Adding `"keep_high_noise": True` and raising `max_height` to 480 m brought it to 460 m: the roof plus rooftop equipment. The Chicago entry in `cities.py` shows the result.
+
+**Always compare the tallest building with its published height.** It's the quickest check that the lidar settings are right.
+
 ## Special cases (settings in `cities.py`)
 
 | Problem you see | Setting | Example |
