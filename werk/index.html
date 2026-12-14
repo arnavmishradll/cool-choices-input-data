@@ -80,6 +80,8 @@ input[type=range]{accent-color:#1a5fb4;width:min(270px,52vw);cursor:pointer}butt
 .ctrl{top:0;right:0;left:0;justify-content:center;background:white;z-index:10}.ctrl button,.opts button,.menu button,select,.opts select{min-height:42px;font-size:16px}.menu{top:48px;z-index:20;overflow-y:auto}.opts{display:flex;flex-wrap:wrap}.opts>*{max-width:100%}.opts select{max-width:100%;padding:4px}.opts label{display:flex;flex-wrap:wrap;gap:4px;align-items:center}input[type=range]{min-height:38px}
 #thermal{min-width:0;height:max(510px,100svh - 284px)}#outerHeat{overflow:visible}#cloud{height:max(300px,44svh)}.compare{touch-action:pan-y;width:min(100%,62svh)}#plan td,#plan th,#results td,#results th{font-size:13px;padding:7px 3px;overflow-wrap:anywhere}#plan,#results{table-layout:fixed}#plan td:first-child{width:21%}#cityRows td{padding:7px 4px}.small{font-size:14px}.tag{font-size:12px;max-width:45%}.legend{font-size:14px}
 }
+#wgbox{position:relative;height:calc(100dvh - 182px);min-height:415px}#wgload,#willow{width:100%;height:100%;border:1px solid #ddd;padding:0;display:block}#wgload img{width:100%;height:100%;object-fit:cover;display:block}#wgload span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:14px 18px;box-shadow:0 1px 6px #0004;font-size:17px;min-width:235px}#wgload[hidden],#willow[hidden]{display:none}
+@media(max-width:965px){#wgbox{height:max(535px,71svh)}}
 </style>
 <div class=ctrl><button title="Previous slide" onclick="go(at-1)">↑</button><span id=count></span><button title="Next slide" onclick="go(at+1)">↓</button><button title="Slide list (M)" onclick="menu()">☰</button><button title="Fullscreen (F)" onclick="full()">⛶</button></div><div id=list class=menu hidden></div><div id=notes hidden></div>
 <main id=deck>
@@ -94,7 +96,9 @@ input[type=range]{accent-color:#1a5fb4;width:min(270px,52vw);cursor:pointer}butt
 <div class=opts><label>Inspect <select id=pick><option>Canopy gain</option><option>Small roof</option><option>Both missed</option><option>Fusion missed</option><option>Both found</option></select></label></div>
 <p id=selectedRoof></p><table id=caseTable></table><div class=opts><button onclick="sjPair(0,2)">Aerial vs. fusion</button><button onclick="sjPair(1,2)">Add lidar</button><button onclick="sjPair(2,3)">Check reference</button></div>
 <details><summary>Inputs and reference</summary><p>NAIP provides four aerial bands. I added NDVI, then lidar surface height, low-return height and their difference for fusion. The building reference uses Class 6 lidar returns. The inputs and labels share a survey, so field validation remains important.</p></details>
-</div></div></section><section class="slide exp" data-n=16><h2>Which method finds the most roofs?</h2>
+</div></div></section><section class=slide data-n=19 id=willowSlide><h2>Willow Glen in 3D</h2><p class=sub>6,085 crown segments and 1,332 predicted roof shapes · 2020 lidar and 2024 NAIP · Choose “Find roof” to inspect the previous example.</p>
+<div id=wgbox><button id=wgload onclick="loadWillow()"><img alt="" src="willow/preview.jpg"><span>Explore Willow Glen in 3D · 19 MB</span></button><iframe id=willow title="Interactive Willow Glen reconstruction" allowfullscreen hidden></iframe></div></section>
+<section class="slide exp" data-n=16><h2>Which method finds the most roofs?</h2>
 <p class=sub>San Jose · Change the building group or how much of a reference roof a prediction must cover.</p>
 <div class=opts><select id=groupSJ aria-label="Reference group"><option>At least 35% canopy overhang</option><option>Under 30 m²</option><option>30 to under 75 m²</option><option>All buildings</option></select>
 <label>Required coverage <input id=overlap type=range min=5 max=95 step=5 value=30></label><output id=ov></output><button onclick="resetSJ()">Reset</button></div>
@@ -271,7 +275,7 @@ async function heat(){
  }catch(e){heatStarted=false;$('heatWait').innerHTML='<button onclick="heat()">Retry loading the map</button> Use a recent browser with WebGL.'}
 }
 function activate(i){
- if(at===i)return;at=i;$('count').textContent=(at+1)+' / '+slides.length
+ if(at===i)return;at=i;if(slides[i].id==='willowSlide'&&innerWidth>965)setTimeout(()=>{if(at===i)loadWillow()},100);$('count').textContent=(at+1)+' / '+slides.length
  ;[...$('list').children].forEach((e,j)=>e.setAttribute('aria-current',i===j))
  if(!$('notes').hidden)showNotes()
  if(slides[i].id==='heatSlide')setTimeout(heat,80)
@@ -294,7 +298,7 @@ function keypress(k,e){
  e?.preventDefault();go(i)
 }
 onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input,select')&&(e.key.startsWith('Arrow')||['Home','End'].includes(e.key))||e.target.matches('button,summary')&&e.key===' ')return;keypress(e.key,e)}
-onmessage=e=>{if(e.source===$('thermal').contentWindow&&typeof e.data?.key==='string')keypress(e.data.key)}
+onmessage=e=>{if((e.source===$('thermal').contentWindow||e.source===$('willow').contentWindow)&&typeof e.data?.key==='string')keypress(e.data.key)}
 let lastWidth=innerWidth;onresize=()=>{if(innerWidth!==lastWidth)go(at);lastWidth=innerWidth;if(slides[at].id==='cloudSlide')quick()}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menu,.ctrl'))$('list').hidden=true})
 function cut(id,v){let el=$(id);v=Math.max(0,Math.min(100,v));el.style.setProperty('--split',v+'%');el.setAttribute('aria-valuenow',Math.round(v));el.querySelector('.end').hidden=v>84;el.querySelector('.tag').hidden=v<16}
@@ -440,4 +444,14 @@ $('transferFinding').textContent=['Fusion found 88.1% of buildings without local
 $('transferText').textContent=i===2?'With no local training, the imagery model found 29% of roofs under 30 m². The fusion model found 22.6%.':i===3?'Building IoU measures how well predicted roof pixels line up with reference pixels.':'The site-wide recall of 88.1% hides a large gap between open roofs and those under canopy. Open-roof recall reached 93.1%.'
 })
 
+
+async function loadWillow(){
+let btn=$('wgload'),frame=$('willow')
+if(btn.disabled)return
+btn.disabled=true;btn.lastElementChild.textContent='Preparing 3D view…'
+try{
+frame.onload=()=>{btn.hidden=true;frame.hidden=false;try{frame.contentWindow.dispatchEvent(new Event('resize'))}catch{}}
+frame.src='willow/'
+}catch(e){btn.disabled=false;btn.lastElementChild.textContent='Retry 3D view'}
+}
 </script></html>
