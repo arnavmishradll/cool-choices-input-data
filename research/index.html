@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Building and canopy maps for heat and wildfire studies | Arnav Mishra</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Geospatial Modeling and 3D Visualization | Arnav Mishra</title>
 <style>
 
 /* Same look as index.html: full-height slides, white page, fixed slide counter top right. */
@@ -94,10 +94,33 @@ input[type=range]{accent-color:#1a5fb4;width:min(270px,52vw);cursor:pointer}butt
 .ramp{display:inline-block;vertical-align:middle;width:105px;height:10px;border:1px solid #bbb;margin:0 5px}
 @media(max-height:760px){.cleanlist{font-size:14px;gap:4px}#fmSlide td,#fmSlide th,#gediSlide td,#gediSlide th,#surrSlide td,#surrSlide th{padding:4px 6px;font-size:13px}#surrMap,#blueSlide .compare,#gediSlide .compare,#gridSlide #grid{width:min(100%,45vh)}}
 </style>
+<style>
+#researchFocus{font-size:clamp(19px,1.68vw,24px);color:#464c52;margin-top:-8px;margin-bottom:12px}
+#demoLinks{display:flex;flex-wrap:wrap;gap:10px 25px;margin-top:15px;font-size:16px}
+#demoLinks a,#scaleButton{color:var(--accent);text-underline-offset:4px;text-decoration:underline;text-decoration-thickness:1px}
+#demoLinks a:hover,#scaleButton:hover{color:#093968}
+#list button:nth-child(16){border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+#heatHeading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 18px}
+#scaleButton{background:none;cursor:pointer;font-size:16px;padding:4px 0;border:none}
+#scaleButton::before{content:"▸ ";display:inline-block;margin-right:6px}
+#scaleButton[aria-expanded=true]::before{content:"▾ "}
+#scalePlan{border-block:1px solid var(--line);padding-block:13px;display:grid;gap:8px;font-size:16px;max-width:1240px}
+#surrAblTable tr.sel td:last-child{font-weight:bold}
+#heatSlide .sub{font-size:16px}
+@media(max-width:800px){#demoLinks{flex-direction:column;align-items:start;gap:0}#demoLinks a{padding:9px 0}#heatHeading h2{margin:0}#scaleButton{padding:8px 0}}
+@media(min-width:981px) and (max-height:820px){#heatSlide{gap:8px;padding-top:42px;padding-bottom:15px}}
+</style>
 <div class=ctrl><button title="Previous slide" onclick="go(at-1)">↑</button><span id=count></span><button title="Next slide" onclick="go(at+1)">↓</button><button title="Slide list (M)" onclick="menu()">☰</button><button title="Fullscreen (F)" onclick="full()">⛶</button></div><div id=list class=menu hidden></div>
 <main id=deck>
-<section class="slide intro" data-n=1><h1>Building and canopy maps for heat and wildfire studies</h1>
-<p>Arnav Mishra<br>Computer Engineering, Georgia Tech</p><p class=sub>December 18, 2026</p></section>
+<section class="slide intro" data-n=1><h1>Geospatial Modeling and 3D Visualization</h1><p id=researchFocus>Machine learning, urban heat exposure, and wildfire applications</p>
+<p>Arnav Mishra<br>Computer Engineering, Georgia Tech</p><p class=sub>December 18, 2026</p>
+<nav id=demoLinks aria-label="Research demonstrations and appendix">
+<a href="#6">Georgia Tech thermal simulation</a>
+<a href="#8">U-Net heat predictions</a>
+<a href="#10">Willow Glen in 3D</a>
+<a href="#12">LiDAR before and after the fire</a>
+<a href="#16">Appendix</a>
+</nav></section>
 <section class="slide intro" id="aboutSlide" data-n="23">
 <div class="bioContent">
 <div class="bioText">
@@ -189,9 +212,9 @@ input[type=range]{accent-color:#1a5fb4;width:min(270px,52vw);cursor:pointer}butt
 
 
 <section class="slide intro" data-n=1><h2>NoHEAT at Georgia Tech</h2>
-<p>I build and check the input maps for NoHEAT’s pedestrian heat simulations.</p>
-<p>The maps describe terrain, buildings, tree crowns and ground cover. A few meters of error in a crown boundary can shift the modeled shade across a sidewalk.</p>
-<p><b>A question for WERK</b></p><p>WERK-4 maps buildings at 0.6 m resolution. How often would a one-pixel error at a building edge change a vegetation proximity estimate in WERK-5?</p></section>
+<p>I prepare the terrain, building, tree canopy and land cover maps for NoHEAT’s pedestrian heat simulations.</p>
+<p>I align the layers on a 0.5 m grid and check the tree crowns against LiDAR. A few meters of error in a crown boundary can shift the modeled shade across a sidewalk.</p>
+<p><b>How much detail matters?</b></p><p>I compared SOLWEIG results on 0.5 m and 2 m grids across seven campus blocks to see where the simulations disagree about which areas get direct sun.</p></section>
 <section class="slide" id="gtGrid" data-n="3">
 <h2>Georgia Tech SOLWEIG inputs</h2>
 <p class=sub>Terrain, roof elevations, canopy height and land cover share a 0.5 m grid across 2.4 × 1.8 km.</p>
@@ -399,8 +422,15 @@ switchGT(0)
 setup(0)
 })()
 </script>
-<section class=slide data-n=3 id=heatSlide><h2>Route length and shade at Georgia Tech</h2>
-<p class=sub>SOLWEIG estimates mean radiant temperature for a typical July day. Maps use 0.5 m cells at two-hour intervals from 8 am to 6 pm and 2 m cells at other hours.</p>
+<section class=slide data-n=3 id=heatSlide><div id=heatHeading><h2>Heat and shade in the Georgia Tech digital twin</h2>
+<button id=scaleButton aria-expanded="false" aria-controls="scalePlan" onclick="const box=document.getElementById('scalePlan');box.hidden=!box.hidden;this.setAttribute('aria-expanded',String(!box.hidden))">Scaling to larger regions</button></div>
+<div hidden id=scalePlan>
+<h3>Proposed statewide approach</h3>
+<p><b>Regional view.</b> I’d precompute terrain, building and canopy layers as cloud-optimized GeoTIFFs and use U-Net to estimate hourly mean radiant temperature.</p>
+<p><b>Neighborhood view.</b> As someone zooms in, the viewer would load detailed buildings and trees for that area using 3D Tiles. I’d run SOLWEIG at high resolution for selected blocks.</p>
+<p><b>Validation.</b> I’d compare U-Net with SOLWEIG and check both against field measurements on shaded and exposed streets, including rural sites.</p>
+</div>
+<p class=sub>Compare shade and mean radiant temperature by hour in July. SOLWEIG uses 0.5 m cells every two hours from 8 am to 6 pm and 2 m cells otherwise.</p>
 <div id=outerHeat><p id=heatWait>Loading the campus simulation…</p><iframe id=thermal title="Interactive Georgia Tech SOLWEIG-light simulations" hidden allowfullscreen></iframe></div>
 </section>
 <section class="slide exp" data-n=17>
@@ -456,8 +486,8 @@ setup(0)
 </div>
 </section>
 <section class=slide data-n=21 id=surrSlide>
-<h2>U-Net estimates of mean radiant temperature</h2>
-<p class=sub>Training data covered 10 cities. Four test cases in Seattle, Atlanta and San Francisco compare U-Net predictions with SOLWEIG simulations.</p>
+<h2>Machine learning for rapid thermal simulation</h2>
+<p class=sub>I trained U-Net on 10 cities and compared its mean radiant temperature predictions with SOLWEIG in four test cases across three cities.</p>
 <div class=two>
 <div>
 <div class=opts id=surrTabs>
@@ -477,11 +507,11 @@ setup(0)
 </div>
 </div>
 <div>
-<div class=opts id=surrQuick><b>View</b> <button onclick="surrPreset(0,1)">SOLWEIG vs. U-Net</button><button onclick="surrPreset(0,2)">Canopy error</button><button onclick="surrPreset(0,3)">Height uncertainty</button></div><h3>Effect of adding a shadow map</h3>
-<p>A building outside an image patch can cast a shadow inside it.</p>
-<p>In Seattle, adding a ray-traced shadow map reduced daytime mean absolute error from <b>5.7 to 2.6 °C</b>. Inference for 24 hours took <b>4.0 seconds</b> on an H100 GPU.</p>
-<p>In San Francisco, error increased slightly with the shadow map and fell to 3.0 °C with sky view factor included.</p>
-<h3>Daytime error and 24-hour runtime</h3>
+<div class=opts id=surrQuick><b>View</b> <button onclick="surrPreset(0,1)">SOLWEIG vs. U-Net</button><button onclick="surrPreset(0,2)">Canopy error</button><button onclick="surrPreset(0,3)">Height uncertainty</button></div><h3>Seattle heat wave, June 2021</h3>
+<p>U-Net with ray-traced shadows produced <b>24 hourly maps in 4.0 seconds</b> of GPU time for a 1.2 km square at 1 m resolution.</p>
+<p>Buildings outside an image patch can cast shadows inside it. Adding a shadow map reduced daytime mean absolute error against SOLWEIG from <b>5.7 to 2.6 °C</b>.</p>
+<p>In San Francisco, error rose slightly with shadows and fell to 3.0 °C with sky view factor.</p>
+<h3>Daytime mean absolute error and Seattle GPU time</h3>
 <table id=surrAblTable></table>
 <details><summary>Uncertainty estimates and Landsat comparison</summary>
 <table id=surrUqTable style="margin-top:8px"></table>
@@ -504,7 +534,7 @@ setup(0)
 <table id=sjheld><thead><tr><th>Training area</th><th>Imagery</th><th>Imagery + LiDAR</th></tr></thead>
 <tbody><tr><td>Willow Glen, split by area</td><td>41 / 80</td><td><b>54 / 80</b></td></tr>
 <tr><td>Los Angeles and Fresno</td><td>21 / 80</td><td><b>26 / 80</b></td></tr></tbody></table>
-<p class=small>Overture and LiDAR-only boosting each detected 76 of the same 80 roofs. Training procedures differed by region. The reference roofs and LiDAR inputs came from the same survey.</p>
+<p class=small>Adding LiDAR raised local detections from <b>41 to 54</b> of 80 roofs. Overture and LiDAR-only boosting each found 76. The reference and inputs share a LiDAR survey. Training differed by region.</p>
 <div class=opts><label>Inspect case <select id=pick><option>Canopy gain</option><option>Small roof</option><option>Both missed</option><option>Fusion missed</option><option>Both found</option></select></label></div>
 <p id=selectedRoof></p>
 <table id=caseTable></table>
@@ -552,7 +582,7 @@ setup(0)
 <p class=small>USGS 3DEP surveys before and after the Caldor Fire. To inspect the roof below the canopy, select “Small roof” and “Side view,” then lower the height limit to about 11 m.</p></section>
 <section class=slide data-n=8 id=gridSlide>
 <h2>Grid alignment and roof area</h2>
-<p class=sub>I tested two sources of variation at the 0.6 m resolution of WERK-4. One test shifts the grid. The other changes the roof outline.</p>
+<p class=sub>At WERK-4’s 0.6 m resolution, shifting the grid had the largest relative effect on small roofs. I also tested how moving a roof edge affects distance to vegetation.</p>
 <div class=opts id=gridTabs>
 <button class=on onclick="setGridTab('phase',this)">Grid position</button>
 <button onclick="setGridTab('prox',this)">Vegetation proximity (WERK-5)</button>
@@ -633,7 +663,7 @@ setup(0)
 </section>
 <section class=slide data-n=13 id=fmSlide>
 <h2>Building height error and prediction uncertainty</h2>
-<p class=sub>The simulation replaces selected predictions with reference heights across 13 held-out cities. It compares random sampling with selection by uncertainty.</p>
+<p class=sub>Across 13 held-out cities, replacing the most uncertain height predictions with reference values reduced error more than correcting the same number at random.</p>
 <div class=two>
 <div>
 <div class=opts id=fmTabs>
@@ -938,7 +968,11 @@ canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(10,zoom*Math.exp
 const $=id=>document.getElementById(id),deck=$('deck'),slides=[...document.querySelectorAll('.slide')],table=(id,headers,rows)=>$(id).innerHTML='<tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
 const input=(ids,fn)=>{for(let i of ids.split(' '))$(i).oninput=()=>fn();fn()}
 let at=-1,heatStarted=false
-function menu(){ $('list').hidden=!$('list').hidden}
+function menu(){const list=$('list');list.hidden=!list.hidden;if(!list.hidden)list.children[at]?.scrollIntoView({block:'nearest'})}
+$('demoLinks').addEventListener('click',e=>{
+ const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();go(Number(a.hash.slice(1))-1)
+})
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
 slides.forEach((s,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+s.querySelector('h1,h2').textContent;b.onclick=()=>go(i);$('list').append(b)})
 const routeScript='<scr'+'ipt>window.addEventListener("keydown",e=>{if(e.key.toLowerCase()!=="s"||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target?.matches?.("input:not([type=range]),textarea,[contenteditable=true]"))return;e.preventDefault();e.stopPropagation();parent.postMessage({stepMain:e.shiftKey?-1:1},"*")},true)</scr'+'ipt>';
@@ -983,7 +1017,7 @@ function go(i){if(at!==i)document.activeElement?.blur();i=Math.max(0,Math.min(sl
 deck.addEventListener('scroll',()=>{let i=slides.findLastIndex(s=>s.offsetTop<=deck.scrollTop+innerHeight*.44);if(i>=0)activate(i)})
 function keypress(k,e){
  if(k===' '&&slides[at]?.id==='filmSlide'){e?.preventDefault();$('fbDemo').contentWindow.postMessage('toggleFilm','*');return}
- if(k.toLowerCase()==='s'){e?.preventDefault();if(slides[at]?.flipInput&&slides[at].flipInput(e?.shiftKey))return;let route=[0,1,2,3,4,5,6,8,9,10,12,13,14,15,16,17,18];go(e?.shiftKey?(route.filter(x=>x<at).pop()??0):(route.find(x=>x>at)??18));return}
+ if(k.toLowerCase()==='s'){e?.preventDefault();if(slides[at]?.flipInput&&slides[at].flipInput(e?.shiftKey))return;let route=slides.map((_,i)=>i);go(e?.shiftKey?(route.filter(x=>x<at).pop()??0):(route.find(x=>x>at)??18));return}
 
  if(slides[at]?.flipInput&&['ArrowDown','ArrowRight','PageDown',' ','ArrowUp','ArrowLeft','PageUp'].includes(k)&&slides[at].flipInput(['ArrowUp','ArrowLeft','PageUp'].includes(k))){e?.preventDefault();return}
  let i=at
@@ -1137,7 +1171,7 @@ $('sfLegend').textContent='San Francisco · 1.04 km square. '+([x,y].includes(4)
 let k=$('refGroup').selectedIndex,d=sfAudit[k],n=d[1][0];
 $('refCount').textContent=n.toLocaleString('en-US')+' classified cells';
 table('archTable',['SF · '+(k?'agreement':'accuracy'),'U-Net','DeepLabV3+','Ensemble'],[0,1].flatMap(i=>[[i?'Imagery + height':'Imagery',...d[1].slice(1+i*3,4+i*3).map(x=>(100*x/n).toFixed(1)+'%')],[i?'Macro F1 with height':'Macro F1 imagery only',...d[2].slice(i*3,i*3+3).map(x=>x.toFixed(1)+'%')]]))
-$('scoreSF').textContent=k?'DeepLabV3+ with imagery alone had the highest macro F1 against the AI labels. These scores measure agreement with those labels.':'On the human-reviewed sample, adding height raised six-class accuracy by about 3 percentage points for U-Net and less than 0.1 point for DeepLabV3+.'
+$('scoreSF').textContent=k?'DeepLabV3+ with imagery alone had the highest macro F1 against the AI labels. These scores measure agreement with those labels.':'Adding mapped height improved six-class accuracy on human-reviewed cells by 2.9 percentage points for U-Net and less than 0.1 point for DeepLabV3+.'
 }
 const sfAudit=[[1642, [1496, 1072, 1101, 1108, 1115, 1102, 1112], [52.3, 55.5, 55.5, 54.5, 53.5, 54.4], [151, 87, 81, 83, 0, 0, 0], [408, 346, 318, 339, 408, 408, 408]], [9748, [9688, 6913, 7107, 7055, 6943, 6918, 6948], [53.2, 56.8, 55.3, 53.8, 53.4, 53.7], [990, 635, 572, 603, 1, 0, 0], [2471, 2076, 1910, 2006, 2469, 2469, 2469]]], gapCases=[["files/982c125bbd8f06d3.jpg", "paved", "paved", "paved", "building", "files/f51894a7f5ad4a16.jpg", "8.94"], ["files/7ca7be7bcbafc90a.jpg", "paved", "paved", "paved", "paved", "files/2da3d8d6ed259f5f.jpg", "10.0"], ["files/9aab83b9f146f7d7.jpg", "building", "paved", "paved", "building", "files/7da498ab3ef4666c.jpg", "12.65"], ["files/73596f3a7f6a427a.jpg", "paved", "paved", "paved", "paved", "files/1bfbf6a72b5e40e3.jpg", "2.0"], ["files/0083131222a1a203.jpg", "building", "paved", "paved", "building", "files/d1f08ef2b3eed926.jpg", "10.0"], ["files/78661721244f161d.jpg", "building", "paved", "paved", "building", "files/d58ef47b45fd8864.jpg", "2.0"], ["files/ed1463ac8283d1dc.jpg", "building", "paved", "paved", "building", "files/b88fa23ba36ea63d.jpg", "2.0"], ["files/392e65f361e2b5e9.jpg", "building", "paved", "paved", "building", "files/c43e62231c770338.jpg", "4.47"], ["files/e4056fe1905a0e7d.jpg", "building", "paved", "paved", "building", "files/ab400ac675d53962.jpg", "8.25"], ["files/9db764912fbefc86.jpg", "paved", "paved", "paved", "paved", "files/3f40a132cf46ed71.jpg", "21.26"], ["files/984e32b0928cbd69.jpg", "paved", "paved", "paved", "building", "files/9930730a9e44bc84.jpg", "4.47"], ["files/2b26c9e367ae1a67.jpg", "building", "paved", "paved", "building", "files/5f1b1b8342365eef.jpg", "2.0"], ["files/63b5bbfb5a714f80.jpg", "paved", "paved", "paved", "paved", "files/2e7b5fa5837735c5.jpg", "4.47"], ["files/6ecb21a778c77184.jpg", "paved", "paved", "paved", "paved", "files/b0853861e976fb89.jpg", "4.47"], ["files/a59b97765d5de8c8.jpg", "paved", "paved", "paved", "paved", "files/b926308a0b492909.jpg", "12.81"], ["files/ade770f2521395ce.jpg", "building", "paved", "paved", "building", "files/e731843748dcd1b2.jpg", "2.0"], ["files/bfcaa33953df7198.jpg", "building", "paved", "paved", "building", "files/953605653ba349c6.jpg", "7.21"], ["files/96b5710965c87ac9.jpg", "paved", "paved", "paved", "paved", "files/c3a44a26bb27a73b.jpg", "2.0"], ["files/557ebb36bd55aaaf.jpg", "building", "paved", "paved", "building", "files/691d1343b6a54313.jpg", "2.0"], ["files/1870c5719d6e4103.jpg", "building", "paved", "paved", "building", "files/9c16af3f3beb6f76.jpg", "4.47"], ["files/fec5a19081d8b07a.jpg", "paved", "paved", "paved", "paved", "files/b6fc955906b89309.jpg", "4.47"], ["files/0a306e9074ab2b7e.jpg", "paved", "paved", "paved", "paved", "files/80c6b99ffdc513ec.jpg", "16.0"], ["files/7c6e1578b289901e.jpg", "paved", "paved", "paved", "building", "files/fd3eddecb67fe1ea.jpg", "5.66"], ["files/ea0bf58f06ed2ef0.jpg", "building", "paved", "paved", "building", "files/e373bb814237b9d5.jpg", "4.47"], ["files/162c601ddf09d7a8.jpg", "paved", "paved", "paved", "building", "files/5f5be0766b238544.jpg", "2.0"], ["files/b3ce064f9be317e2.jpg", "building", "paved", "paved", "building", "files/23ad79de54ec9b45.jpg", "14.0"], ["files/80ed2ecb0901a218.jpg", "paved", "paved", "paved", "paved", "files/6c16356a216f3a24.jpg", "7.21"], ["files/f7e3815317a0742d.jpg", "building", "paved", "paved", "building", "files/e43d0cb18a8b3a73.jpg", "2.0"], ["files/0bdfdf508302a3a6.jpg", "paved", "paved", "paved", "paved", "files/8bdd0c0224970455.jpg", "4.0"], ["files/92375042e0d2f808.jpg", "building", "paved", "paved", "building", "files/3aaf7e31ef992755.jpg", "4.47"], ["files/c2eb5a5827fdc26d.jpg", "paved", "grass", "grass", "grass", "files/e6fb4ff490ecb9d3.jpg", "4.0"], ["files/c5f1f8ec60bc1074.jpg", "paved", "paved", "paved", "paved", "files/e7402d57d65e3240.jpg", "2.0"], ["files/d7c998ae495cf824.jpg", "tree", "grass", "paved", "tree", "files/b129e28a8d91e5fd.jpg", "2.0"], ["files/121f888a0df2137b.jpg", "paved", "paved", "paved", "building", "files/a8446ffcbbb362ad.jpg", "4.47"], ["files/103b80d6d654be25.jpg", "building", "paved", "paved", "building", "files/2f1cc02b5a36e0bf.jpg", "7.21"], ["files/a558550b86d1e85a.jpg", "building", "grass", "paved", "grass", "files/2d1e418f7a5afae6.jpg", "2.0"], ["files/5124c8623fdbb80c.jpg", "building", "paved", "paved", "paved", "files/245615414512a745.jpg", "2.83"], ["files/300aa5cb4da71157.jpg", "paved", "paved", "paved", "building", "files/3c4c937222b58818.jpg", "2.0"], ["files/0df6bc3c784a9fdc.jpg", "building", "paved", "paved", "building", "files/b5b7b893fe2176eb.jpg", "2.0"], ["files/5d75ec08881f6735.jpg", "building", "paved", "paved", "building", "files/885db0828ac253ca.jpg", "4.47"], ["files/5610c432c07f9d01.jpg", "paved", "paved", "paved", "paved", "files/21dcbcbbfb4dd83f.jpg", "5.66"], ["files/7d6d27cfb3efbdc7.jpg", "paved", "paved", "paved", "paved", "files/6d811302d2a8a063.jpg", "4.47"], ["files/13cdd03ce6c50f0c.jpg", "building", "paved", "paved", "building", "files/ef04d8cb0f05d6fb.jpg", "2.0"], ["files/71d6d17f63866ef0.jpg", "grass", "grass", "grass", "grass", "files/fdf8446c4dd0add0.jpg", "2.0"], ["files/8bb773280dbd4ec7.jpg", "building", "paved", "paved", "building", "files/8d70dc2d1ac87978.jpg", "8.0"], ["files/fb94df68b5f62062.jpg", "building", "paved", "paved", "building", "files/c7f00c664760966c.jpg", "4.47"], ["files/c2765b77d665b6ac.jpg", "building", "paved", "paved", "building", "files/43463da3f052370c.jpg", "2.83"], ["files/7dcf8a087672b58b.jpg", "building", "paved", "paved", "paved", "files/b2fb1fc2aa780977.jpg", "2.0"], ["files/531312b0300bc3ca.jpg", "building", "paved", "paved", "paved", "files/de69330cf24f42fc.jpg", "2.0"], ["files/d2d2965dc4feb589.jpg", "building", "grass", "grass", "grass", "files/87dea65f7acdfb3a.jpg", "2.0"], ["files/ed6e01b6763c3654.jpg", "grass", "grass", "tree", "grass", "files/9a4cf2558770bb8b.jpg", "2.83"], ["files/7c10277a5b2e7b0e.jpg", "building", "grass", "paved", "grass", "files/53c38df3ec777921.jpg", "2.0"], ["files/ac2bab8d36d34297.jpg", "tree", "tree", "tree", "tree", "files/7a0c4a95b6de7f88.jpg", "4.47"], ["files/bae715bb25263fcb.jpg", "building", "paved", "paved", "building", "files/8e40b29c3c374b96.jpg", "5.66"], ["files/2dd13f0f23b9be9f.jpg", "paved", "paved", "paved", "paved", "files/fd258bb8349eec91.jpg", "4.0"], ["files/1aeb48149f5c8567.jpg", "building", "paved", "paved", "building", "files/7dcb2bdee7d071bd.jpg", "2.0"], ["files/510729f9a41d8e47.jpg", "paved", "paved", "paved", "paved", "files/e8632903d0e37d18.jpg", "4.0"], ["files/d8c0e7d81ba1b953.jpg", "tree", "tree", "tree", "tree", "files/8c122987ea5e37de.jpg", "6.0"], ["files/5c4f810a958b016f.jpg", "paved", "paved", "paved", "paved", "files/68421f0b39182dfb.jpg", "2.83"], ["files/457132b1c89cf3dc.jpg", "paved", "paved", "paved", "building", "files/7961e598147103b2.jpg", "12.0"], ["files/a89562092ec8b044.jpg", "building", "paved", "paved", "building", "files/fcd52dfd2fa4a981.jpg", "2.83"], ["files/c1036ec9d685685a.jpg", "paved", "paved", "paved", "paved", "files/aa5a19772e52b5fd.jpg", "2.0"], ["files/3d0734f70e08064f.jpg", "building", "paved", "paved", "building", "files/0f4451c25b9f8240.jpg", "2.0"], ["files/9f00e0363b2fea38.jpg", "building", "paved", "paved", "building", "files/84411f60bde6fdd8.jpg", "2.0"], ["files/1eb81ad8841e7f8a.jpg", "building", "paved", "paved", "building", "files/d6531494196c86ea.jpg", "2.83"], ["files/1d2e1351883b0b76.jpg", "building", "paved", "paved", "building", "files/42f0359abd5810f8.jpg", "2.83"], ["files/73eb7ac1ccdc920c.jpg", "paved", "paved", "paved", "paved", "files/470c85434a36cb12.jpg", "10.0"], ["files/28cdb89a4ac96a97.jpg", "building", "paved", "paved", "building", "files/b799561ed8e064fc.jpg", "2.0"], ["files/9505c12161886c2d.jpg", "building", "paved", "paved", "building", "files/83de8149827205e7.jpg", "4.47"], ["files/63ba594e6c0cf2c1.jpg", "building", "paved", "paved", "building", "files/94a35873aa94a114.jpg", "4.0"], ["files/b1ba6308cf6c011d.jpg", "building", "paved", "paved", "building", "files/7156e20af61ef048.jpg", "4.47"], ["files/c9ec33397dc694d2.jpg", "building", "paved", "paved", "building", "files/369c3789b8ae2e77.jpg", "4.0"], ["files/0a81c4862f90f8ef.jpg", "building", "paved", "paved", "building", "files/a5dce7362e220125.jpg", "4.47"], ["files/468bd87e425bbc9f.jpg", "building", "paved", "paved", "building", "files/5b2f7a09bdde4294.jpg", "12.0"], ["files/8aced6b909d2edcd.jpg", "building", "paved", "paved", "building", "files/6ac1b87a3a0d9f76.jpg", "2.83"], ["files/92a52ac3a8ce810e.jpg", "paved", "paved", "paved", "grass", "files/397e0f9906559e96.jpg", "5.66"], ["files/49e37aba4b344048.jpg", "paved", "paved", "paved", "building", "files/fce30e257ae71e73.jpg", "5.66"], ["files/cf917b011074bbd3.jpg", "building", "paved", "paved", "building", "files/b24df35c2ff9f1e0.jpg", "4.0"], ["files/a6e0e06887e5e49e.jpg", "building", "paved", "paved", "building", "files/1c549f64c513e141.jpg", "5.66"], ["files/2ff3a07ab9367b5e.jpg", "paved", "paved", "paved", "paved", "files/b9767d8121dabaf7.jpg", "4.47"], ["files/c820cc669eb86746.jpg", "paved", "paved", "paved", "building", "files/9deff5464b9f6bad.jpg", "6.0"], ["files/3a3ded3c6e72ff39.jpg", "building", "paved", "paved", "building", "files/8387495155c3a408.jpg", "2.0"], ["files/f23570389231f9f5.jpg", "building", "paved", "paved", "building", "files/366771a41ea2e7bc.jpg", "4.0"], ["files/42a637da20e4863a.jpg", "building", "paved", "paved", "building", "files/326a991816776d58.jpg", "2.0"], ["files/1ff850a81e66b482.jpg", "paved", "paved", "paved", "paved", "files/059196b6e7c12fce.jpg", "2.0"], ["files/350dc7ccd2234457.jpg", "tree", "tree", "tree", "tree", "files/9536e9a651b3c3f9.jpg", "8.25"], ["files/6cf6cd275d59ad81.jpg", "paved", "paved", "paved", "paved", "files/86353611b93b620a.jpg", "6.0"], ["files/09135243f6dd9210.jpg", "building", "paved", "paved", "building", "files/5d0632dfa7b87915.jpg", "4.47"], ["files/961127bbe674161c.jpg", "grass", "grass", "grass", "grass", "files/f3202d11f5044be0.jpg", "29.73"], ["files/1e1b4a12cbdf9686.jpg", "building", "paved", "paved", "building", "files/dbeba37114a59183.jpg", "2.83"], ["files/83635c10f20726a5.jpg", "paved", "paved", "paved", "paved", "files/24e44b576aaebc30.jpg", "4.47"], ["files/879077ce3877f052.jpg", "building", "paved", "paved", "building", "files/cc1a0ab64f21e17a.jpg", "5.66"], ["files/77518c8e782b751a.jpg", "paved", "paved", "paved", "paved", "files/aebac81e7f04c435.jpg", "5.66"], ["files/893de9f0fe3924be.jpg", "paved", "paved", "paved", "building", "files/adfd91c6553511ec.jpg", "2.83"], ["files/5daa911540727772.jpg", "paved", "paved", "paved", "grass", "files/50178d05e3e41430.jpg", "2.0"], ["files/904efad7e4c5e693.jpg", "building", "paved", "paved", "building", "files/eca65ec2980e27d9.jpg", "4.0"], ["files/c26c497a37fa73f7.jpg", "building", "paved", "paved", "building", "files/13ffda1898ceda4a.jpg", "12.0"], ["files/19b894d4b00ef2ef.jpg", "paved", "paved", "paved", "paved", "files/514c6dc0cf37fc50.jpg", "2.0"], ["files/34e7678eb7140a44.jpg", "paved", "paved", "paved", "paved", "files/9e28ce68d573a8ca.jpg", "2.0"], ["files/c478b39d106fe75a.jpg", "tree", "paved", "tree", "grass", "files/d7b2f04fd1c32b54.jpg", "2.83"], ["files/2b44bd774f0670be.jpg", "building", "paved", "paved", "building", "files/ba8f625e1dff6381.jpg", "4.0"], ["files/203dc3807f80343e.jpg", "building", "paved", "paved", "building", "files/158000e81fe8dafd.jpg", "14.14"], ["files/762048c4e7381721.jpg", "building", "paved", "paved", "building", "files/12ad2cceb6e0d0c6.jpg", "2.0"], ["files/a17e0c2d30f022f0.jpg", "paved", "paved", "paved", "building", "files/041a6a800a801097.jpg", "2.83"], ["files/f2988d4aeb415e19.jpg", "building", "paved", "paved", "building", "files/371dc9331ef55acc.jpg", "2.0"], ["files/d4f9e601145c40ad.jpg", "building", "paved", "paved", "building", "files/6156618a85f8b992.jpg", "2.83"], ["files/1fc34e5705921b6c.jpg", "building", "paved", "paved", "building", "files/8a4c5c8a98a39943.jpg", "2.0"], ["files/bae7821069c84bf3.jpg", "paved", "paved", "paved", "paved", "files/fa52f1e5d75a8974.jpg", "12.81"], ["files/126194eaf34ba0de.jpg", "paved", "paved", "paved", "paved", "files/b2551f4021800856.jpg", "10.2"], ["files/45ce1629982042df.jpg", "building", "paved", "paved", "building", "files/18102a608cbc08f4.jpg", "5.66"], ["files/90b96f75c50c3651.jpg", "building", "paved", "paved", "building", "files/e962cdf4da0d7b75.jpg", "2.83"], ["files/c3132e4df6d1be1a.jpg", "building", "paved", "paved", "paved", "files/98d8535c58bf1aa7.jpg", "4.47"], ["files/d6d6e33398a2dd4d.jpg", "building", "paved", "paved", "building", "files/b5536209de7f50b3.jpg", "18.44"], ["files/e81763eb648b492e.jpg", "paved", "paved", "paved", "paved", "files/17647baa5526c8f8.jpg", "4.0"], ["files/b7438211c9240ed4.jpg", "tree", "tree", "tree", "tree", "files/fbe3462734807d93.jpg", "2.0"], ["files/8d89fee56561ded9.jpg", "paved", "paved", "paved", "paved", "files/0e98e7a1d437fac3.jpg", "6.32"], ["files/51e0de93dcd66e06.jpg", "building", "paved", "paved", "paved", "files/c953d5afd23e1f9e.jpg", "2.83"], ["files/27a9949d2138c0b0.jpg", "building", "paved", "paved", "building", "files/918cde39bde306d6.jpg", "2.0"], ["files/dd7dba68479fd5f4.jpg", "building", "paved", "paved", "building", "files/cd07a3118fc64ef3.jpg", "7.21"], ["files/3711232b27a7530c.jpg", "building", "paved", "paved", "building", "files/bf0c9ead30b5696a.jpg", "2.0"], ["files/9661cd0189dfb50a.jpg", "tree", "tree", "tree", "tree", "files/0f1dcf7fd19e0f31.jpg", "8.25"], ["files/aef971868bd80b64.jpg", "paved", "paved", "paved", "paved", "files/ae23791a0d3f0b31.jpg", "8.94"], ["files/9364c482a2593175.jpg", "building", "paved", "paved", "building", "files/f75ded40acf25fac.jpg", "2.0"], ["files/542fc7e1eef4f36b.jpg", "building", "paved", "paved", "building", "files/617194eb64bde037.jpg", "2.0"], ["files/f2f30d629313962f.jpg", "building", "paved", "paved", "building", "files/3d4b94a68093ee2f.jpg", "16.12"], ["files/4d205c4957767aba.jpg", "building", "paved", "paved", "building", "files/95c6e21db6e53dca.jpg", "2.83"], ["files/d0b3ce4b4dfb1b8b.jpg", "building", "paved", "paved", "building", "files/21518f8123e7c659.jpg", "2.0"], ["files/f0e4ada202596b2d.jpg", "paved", "paved", "paved", "paved", "files/5b8697427a9da10a.jpg", "4.47"], ["files/dca2905653878abe.jpg", "building", "paved", "paved", "building", "files/f8593d688a723510.jpg", "2.0"], ["files/d485a494f53c7c17.jpg", "building", "paved", "paved", "building", "files/abb0acca2d72038b.jpg", "12.0"], ["files/6d030cbcfb085a7b.jpg", "paved", "paved", "paved", "paved", "files/75fe7bf02298979c.jpg", "2.0"], ["files/ed3fe9e76779c122.jpg", "tree", "grass", "grass", "tree", "files/d19ec796c5d49f28.jpg", "2.83"], ["files/80a5f6c4c44136cd.jpg", "paved", "paved", "paved", "building", "files/5fba86f2066c9e23.jpg", "2.83"], ["files/0294e5cd0a9f1389.jpg", "paved", "paved", "paved", "paved", "files/45b1281c89853244.jpg", "2.0"], ["files/7eb89f8b2c3ac032.jpg", "building", "paved", "paved", "building", "files/e451c4a9bfaeb1d1.jpg", "6.0"], ["files/10c9cccee536f861.jpg", "paved", "grass", "grass", "building", "files/998c57492eb338a9.jpg", "2.0"], ["files/510d52de61c5ee67.jpg", "building", "paved", "paved", "building", "files/ac535b32db2e11c0.jpg", "2.0"], ["files/94fae0fbe4a29560.jpg", "building", "paved", "paved", "building", "files/551d04798b382db2.jpg", "10.77"], ["files/c2cb318b176507da.jpg", "paved", "paved", "paved", "building", "files/476c94b2be330d89.jpg", "2.0"], ["files/ac04ce4d1e62b2e2.jpg", "building", "paved", "paved", "building", "files/1cdf92281cfa0bce.jpg", "2.83"], ["files/8ac6eb2226f4b1fb.jpg", "building", "paved", "paved", "building", "files/d45f899d3717a78e.jpg", "8.49"], ["files/ebd875342526c9ed.jpg", "paved", "grass", "paved", "grass", "files/a6cdc4b70ca053b9.jpg", "5.66"], ["files/98590e1d26cffb8a.jpg", "building", "paved", "paved", "building", "files/3f26ab3cbb283975.jpg", "7.21"], ["files/c986b523022e6772.jpg", "paved", "paved", "paved", "paved", "files/9ade0c6592249775.jpg", "7.21"], ["files/17915c1b208b4afa.jpg", "paved", "paved", "paved", "paved", "files/f1c6c50b195ffe59.jpg", "6.0"], ["files/e98e5fb7f89b3a3a.jpg", "building", "paved", "paved", "building", "files/d60f8c8199bedf8c.jpg", "2.0"], ["files/a07a794d3c46fad7.jpg", "paved", "paved", "paved", "paved", "files/076045ba3effdf70.jpg", "8.0"], ["files/0bff9636909bb670.jpg", "grass", "grass", "grass", "grass", "files/91074b708aadf723.jpg", "4.0"], ["files/e62d95058b36889f.jpg", "paved", "grass", "paved", "paved", "files/a01f1f849a2f9910.jpg", "2.83"], ["files/1bd3015166505d6c.jpg", "paved", "paved", "paved", "paved", "files/a83bcf0e2b4a195b.jpg", "4.47"], ["files/a8ada1d32f61daf9.jpg", "paved", "paved", "paved", "paved", "files/a8f6884b6beb01d2.jpg", "2.0"]];let gapIndex=0,outlineOn=true;
 function gapMove(step){gapIndex=(gapIndex+step+gapCases.length)%gapCases.length;let a=gapCases[gapIndex];$('gapImg').src=a[outlineOn?5:0];$('outlineToggle').textContent=outlineOn?'Hide height':'Show height';$('gapN').textContent=(gapIndex+1)+' / '+gapCases.length+' · '+a[6]+' m';$('gapCase').textContent='Imagery only · U-Net '+a[4]+', DeepLabV3+ '+a[1]+'. With height · U-Net '+a[2]+', DeepLabV3+ '+a[3]+'.'}
@@ -1426,12 +1460,12 @@ $('budget')?.addEventListener('input',()=>drawFmCurve());
 $('fmSubMode')?.addEventListener('change',()=>renderFmCities());
 
 // Slide 5: Neural SOLWEIG Surrogate
-const surrNames=['SOLWEIG (3 pm)','U-Net (0.16 s)','Meta − LiDAR canopy error','ML height uncertainty (±°C)'];
+const surrNames=['SOLWEIG (3 pm)','U-Net (165 ms)','Meta − LiDAR canopy error','ML height uncertainty (±°C)'];
 const surrTags=['SOLWEIG','U-Net','Canopy Error','Height UQ'];
 const surrKeys=['gt','s2','bias','uq'];
 const surrRamps=[
  '<span>Pedestrian T<sub>mrt</sub> (35 → 74 °C): <i class=ramp style="background:linear-gradient(to right,#000004,#57106e,#bc3754,#f98e09,#fcffa4)"></i> gray = buildings</span>',
- '<span>U-Net estimate (35 → 74 °C): <i class=ramp style="background:linear-gradient(to right,#000004,#57106e,#bc3754,#f98e09,#fcffa4)"></i> 0.16 s/hr on GPU</span>',
+ '<span>U-Net estimate (35 → 74 °C): <i class=ramp style="background:linear-gradient(to right,#000004,#57106e,#bc3754,#f98e09,#fcffa4)"></i> 165 ms per hour on GPU</span>',
  '<span>Meta − LiDAR canopy bias (−12 → +12 °C): <i class=ramp style="background:linear-gradient(to right,#2166ac,#f7f7f7,#b2182b)"></i> p95 = 16.6 °C</span>',
  '<span>Propagated ML height uncertainty (0 → 8 °C): <i class=ramp style="background:linear-gradient(to right,#000004,#721f81,#f1605d,#fcfdbf)"></i> p90 = 9.3 °C</span>'
 ];
@@ -1496,11 +1530,12 @@ function initSurr(){
  input('surrL surrR',updateSurrMaps);
  $('surrCity').onchange=drawSurrCurve;
  const sm=h100.surr.summary;
- table('surrAblTable',['Model','Seattle','Atlanta','SF','24h GPU'],[
+ table('surrAblTable',['Model','Seattle','Atlanta','SF','GPU (24 h)'],[
   ['S1 · Plain U-Net',sm.seattle_heatdome.S1.day.toFixed(1)+' °C',sm.atlanta.S1.day.toFixed(1)+' °C',sm.san_francisco.S1.day.toFixed(1)+' °C',sm.seattle_heatdome.S1.sec.toFixed(1)+' s'],
   ['S2 · + GPU ray-cast',sm.seattle_heatdome.S2.day.toFixed(1)+' °C (r=0.95)',sm.atlanta.S2.day.toFixed(1)+' °C',sm.san_francisco.S2.day.toFixed(1)+' °C',sm.seattle_heatdome.S2.sec.toFixed(1)+' s'],
   ['S3 · + Precomputed SVF',sm.seattle_heatdome.S3.day.toFixed(1)+' °C (r=0.95)',sm.atlanta.S3.day.toFixed(1)+' °C',sm.san_francisco.S3.day.toFixed(1)+' °C',sm.seattle_heatdome.S3.sec.toFixed(1)+' s']
  ]);
+ $('surrAblTable').rows[2].classList.add('sel');
  const uq=h100.surr.uq;
  table('surrUqTable',['Test case (3 pm)','Meta − LiDAR MAE','Meta − LiDAR p95','ML ±σ mean','ML ±σ p90'],[
   ['Seattle Heat Dome',uq.seattle_heatdome.meta_vs_lidar_tmrt_mae_C.toFixed(2)+' °C',uq.seattle_heatdome.meta_vs_lidar_p95_abs_diff_C.toFixed(1)+' °C','±'+uq.seattle_heatdome.mean_propagated_uncertainty_C.toFixed(2)+' °C','±'+uq.seattle_heatdome.p90_propagated_uncertainty_C.toFixed(1)+' °C'],
